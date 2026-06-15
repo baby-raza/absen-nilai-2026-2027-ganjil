@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Guru IPA — Kelas 9</title>
+<style>
+  :root {
+    --hijau: #1a6b3c; --hijau-muda: #e8f5ee; --hijau-mid: #2d8a52;
+    --emas: #c9921a; --merah: #c0392b; --merah-muda: #fdecea;
+    --biru: #1a4d8a; --biru-muda: #e8f0fb;
+    --border: #d0d0d0; --abu-gelap: #555;
+    --bayangan: 0 2px 12px rgba(0,0,0,0.08);
+    --font: 'Segoe UI', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: #f0f4f0; color: #222; min-height: 100vh; }
+
+  /* HEADER */
+  .app-header { background: linear-gradient(135deg,var(--hijau),var(--hijau-mid)); color:#fff; position:sticky; top:0; z-index:100; box-shadow:0 3px 16px rgba(0,0,0,.2); }
+  .header-top { display:flex; align-items:center; gap:16px; padding:12px 20px; }
+  .header-icon { font-size:1.8rem; background:rgba(255,255,255,.15); width:46px;height:46px; border-radius:10px; display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+  .header-text h1 { font-size:1.15rem; font-weight:700; }
+  .header-text p { font-size:0.75rem; opacity:.85; margin-top:2px; }
+  .tab-bar { display:flex; overflow-x:auto; background:rgba(0,0,0,.15); scrollbar-width:none; }
+  .tab-bar::-webkit-scrollbar { display:none; }
+  .tab-btn { flex-shrink:0; padding:9px 18px; background:transparent; border:none; color:rgba(255,255,255,.72); font-size:.8rem; font-weight:600; cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; white-space:nowrap; }
+  .tab-btn:hover { color:#fff; background:rgba(255,255,255,.1); }
+  .tab-btn.aktif { color:#fff; border-bottom-color:var(--emas); }
+
+  /* KONTROL BAR */
+  .kontrol-bar { background:#fff; border-bottom:1px solid var(--border); padding:10px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .kontrol-bar label { font-size:.82rem; font-weight:600; color:var(--abu-gelap); }
+  .kontrol-bar select, .kontrol-bar input[type=text] { padding:6px 10px; border:1.5px solid var(--border); border-radius:7px; font-size:.82rem; outline:none; }
+  .kontrol-bar select:focus, .kontrol-bar input:focus { border-color:var(--hijau); }
+
+  /* KONTEN */
+  .konten { padding:18px 20px; }
+  .panel { display:none; }
+  .panel.aktif { display:block; animation:fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+
+  /* INFO KELAS */
+  .info-kelas { background:#fff; border-radius:10px; padding:12px 18px; margin-bottom:16px; box-shadow:var(--bayangan); display:flex; gap:20px; flex-wrap:wrap; align-items:center; }
+  .info-kelas .badge { background:var(--hijau-muda); color:var(--hijau); border-radius:7px; padding:5px 12px; font-size:.8rem; font-weight:700; }
+  .info-kelas span { font-size:.82rem; color:var(--abu-gelap); }
+  .info-kelas strong { color:#222; }
+
+  /* TABEL */
+  .tabel-wrap { background:#fff; border-radius:10px; box-shadow:var(--bayangan); overflow:hidden; margin-bottom:18px; }
+  .tabel-header { background:var(--hijau); color:#fff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .tabel-header h3 { font-size:.9rem; font-weight:700; }
+  .tabel-scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  thead th { background:#f8f9fa; padding:8px 8px; text-align:center; font-size:.74rem; font-weight:700; color:var(--abu-gelap); border:1px solid #e0e0e0; white-space:nowrap; }
+  thead th.th-nama { text-align:left; position:sticky; left:0; background:#f8f9fa; z-index:2; min-width:195px; }
+  tbody tr:hover { background:#f9fbf9; }
+  tbody td { padding:6px 7px; border:1px solid #ececec; text-align:center; vertical-align:middle; }
+  tbody td.td-no { color:var(--abu-gelap); font-weight:600; width:34px; }
+  tbody td.td-nama { text-align:left; font-weight:500; position:sticky; left:0; background:#fff; z-index:1; }
+  tbody tr:hover td.td-nama { background:#f9fbf9; }
+
+  /* INPUT SEL */
+  .sel-input { width:46px; padding:4px 5px; border:1.5px solid transparent; border-radius:5px; text-align:center; font-size:.78rem; background:transparent; transition:all .15s; cursor:pointer; }
+  .sel-input:hover { border-color:var(--hijau); background:var(--hijau-muda); }
+  .sel-input:focus { border-color:var(--hijau); background:#fff; outline:none; box-shadow:0 0 0 3px rgba(26,107,60,.12); }
+  .sel-input.hadir { background:#e8f5ee; color:var(--hijau); font-weight:700; }
+  .sel-input.sakit { background:#fff8e1; color:#e67e22; font-weight:700; }
+  .sel-input.ijin  { background:#e8f0fb; color:var(--biru); font-weight:700; }
+  .sel-input.alpa  { background:var(--merah-muda); color:var(--merah); font-weight:700; }
+  .sel-input.tuntas { background:#e8f5ee; color:var(--hijau); font-weight:700; }
+  .sel-input.remedial { background:var(--merah-muda); color:var(--merah); font-weight:700; }
+
+  /* CATATAN */
+  .catatan-input { width:100%; min-width:175px; padding:5px 8px; border:1.5px solid transparent; border-radius:5px; font-size:.76rem; font-family:var(--font); resize:vertical; min-height:38px; background:transparent; transition:all .15s; }
+  .catatan-input:hover { border-color:var(--border); background:#f9f9f9; }
+  .catatan-input:focus { border-color:var(--hijau); background:#fff; outline:none; box-shadow:0 0 0 3px rgba(26,107,60,.1); }
+  .catatan-input.positif:not(:placeholder-shown) { border-color:#27ae60; background:#e8f5ee; }
+  .catatan-input.negatif:not(:placeholder-shown) { border-color:#c0392b; background:#fdecea; }
+
+  .rekap-s { color:#e67e22; font-weight:700; }
+  .rekap-i { color:var(--biru); font-weight:700; }
+  .rekap-a { color:var(--merah); font-weight:700; }
+  .rekap-h { color:var(--hijau); font-weight:700; }
+
+  /* TOMBOL */
+  .btn { padding:7px 16px; border:none; border-radius:7px; font-size:.8rem; font-weight:600; cursor:pointer; transition:all .18s; display:inline-flex; align-items:center; gap:5px; }
+  .btn-hijau { background:var(--hijau); color:#fff; }
+  .btn-hijau:hover { background:var(--hijau-mid); transform:translateY(-1px); box-shadow:0 4px 12px rgba(26,107,60,.3); }
+  .btn-emas { background:var(--emas); color:#fff; }
+  .btn-emas:hover { background:#b8821a; transform:translateY(-1px); }
+  .btn-abu { background:#e0e0e0; color:#444; }
+  .btn-abu:hover { background:#ccc; }
+  .btn-merah { background:var(--merah); color:#fff; }
+  .btn-merah:hover { background:#a93226; }
+  .btn-ungu { background:#6c3fc5; color:#fff; }
+  .btn-ungu:hover { background:#5a32a3; }
+  .btn-sm { padding:5px 11px; font-size:.74rem; }
+  .tombol-aksi { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+
+  /* STAT */
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+  .stat-kotak { background:#fff; border-radius:9px; padding:13px; text-align:center; box-shadow:var(--bayangan); border-top:4px solid var(--hijau); }
+  .stat-kotak.orange { border-top-color:#e67e22; }
+  .stat-kotak.biru { border-top-color:var(--biru); }
+  .stat-kotak.merah { border-top-color:var(--merah); }
+  .stat-kotak .angka { font-size:1.65rem; font-weight:800; color:var(--hijau); }
+  .stat-kotak.orange .angka { color:#e67e22; }
+  .stat-kotak.biru .angka { color:var(--biru); }
+  .stat-kotak.merah .angka { color:var(--merah); }
+  .stat-kotak .ket { font-size:.72rem; color:var(--abu-gelap); margin-top:2px; }
+
+  /* MODAL */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; padding:14px; }
+  .overlay.aktif { display:flex; }
+  .modal { background:#fff; border-radius:14px; width:100%; max-width:620px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .modal-header { background:var(--hijau); color:#fff; padding:16px 20px; border-radius:14px 14px 0 0; display:flex; justify-content:space-between; align-items:center; }
+  .modal-header h2 { font-size:.95rem; }
+  .modal-tutup { background:rgba(255,255,255,.2); border:none; color:#fff; width:30px;height:30px; border-radius:7px; font-size:1rem; cursor:pointer; }
+  .modal-tutup:hover { background:rgba(255,255,255,.35); }
+  .modal-body { padding:18px 20px; }
+  .modal-seksi { margin-bottom:16px; }
+  .modal-seksi h4 { font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--abu-gelap); margin-bottom:7px; border-bottom:1.5px solid #eee; padding-bottom:4px; }
+  .rekap-baris { display:flex; justify-content:space-between; margin-bottom:5px; font-size:.8rem; }
+  .rekap-baris .label { color:var(--abu-gelap); }
+  .rekap-baris .nilai { font-weight:600; }
+
+  /* LEGENDA */
+  .legenda { display:flex; gap:10px; flex-wrap:wrap; padding:9px 18px; background:#f8f9fa; border-top:1px solid #eee; font-size:.72rem; }
+  .legenda-item { display:flex; align-items:center; gap:4px; }
+  .legenda-titik { width:11px;height:11px; border-radius:3px; }
+
+  /* MANAJEMEN KELAS */
+  .kelas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; padding:16px; }
+  .kelas-kartu { background:#f8f9fa; border:2px solid var(--border); border-radius:9px; padding:12px 10px; text-align:center; cursor:pointer; transition:all .2s; position:relative; }
+  .kelas-kartu:hover { border-color:var(--hijau); background:var(--hijau-muda); }
+  .kelas-kartu.aktif-kelas { border-color:var(--hijau); background:var(--hijau-muda); }
+  .kelas-kartu .nama-kelas { font-weight:700; font-size:1rem; color:var(--hijau); }
+  .kelas-kartu .info-siswa { font-size:.7rem; color:var(--abu-gelap); margin-top:3px; }
+  .kelas-kartu .hapus-kelas { position:absolute; top:4px; right:6px; background:none; border:none; color:#ccc; cursor:pointer; font-size:.9rem; }
+  .kelas-kartu .hapus-kelas:hover { color:var(--merah); }
+
+  /* IMPORT ZONE */
+  .import-zone { border:2px dashed var(--border); border-radius:10px; padding:24px; text-align:center; cursor:pointer; transition:all .2s; background:#fafafa; }
+  .import-zone:hover, .import-zone.drag { border-color:var(--hijau); background:var(--hijau-muda); }
+  .import-zone .ikon { font-size:2rem; margin-bottom:6px; }
+  .import-zone p { font-size:.82rem; color:var(--abu-gelap); }
+  .import-zone strong { color:var(--hijau); }
+
+  /* TAG KELAS SELECTOR (kontrol bar) */
+  .kelas-pill { padding:5px 14px; border-radius:20px; font-size:.78rem; font-weight:700; cursor:pointer; border:2px solid var(--border); background:#fff; transition:all .18s; }
+  .kelas-pill:hover { border-color:var(--hijau); color:var(--hijau); }
+  .kelas-pill.aktif { background:var(--hijau); color:#fff; border-color:var(--hijau); }
+
+  /* KET TUNTAS/REMEDIAL badge */
+  .badge-tuntas { background:#e8f5ee; color:var(--hijau); border-radius:5px; padding:3px 8px; font-size:.74rem; font-weight:700; }
+  .badge-remedial { background:var(--merah-muda); color:var(--merah); border-radius:5px; padding:3px 8px; font-size:.74rem; font-weight:700; }
+
+  @media (max-width:600px) {
+    .konten { padding:12px 10px; }
+    .kontrol-bar { padding:9px 10px; }
+    .header-top { padding:10px 14px; }
+  }
+  @media print {
+    .app-header,.tab-bar,.kontrol-bar,.tombol-aksi { display:none; }
+    .tabel-wrap { box-shadow:none; border:1px solid #ccc; }
+    .panel { display:block !important; page-break-after:always; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-icon">📚</div>
+    <div class="header-text">
+      <h1>Buku Guru IPA — Kelas 9</h1>
+      <p id="subHeader">Nur Khasyia · SMP · TP 2025/2026</p>
+    </div>
+  </div>
+  <nav class="tab-bar">
+    <button class="tab-btn aktif" onclick="gantiTab('kelas',this)">🏫 Kelola Kelas</button>
+    <button class="tab-btn" onclick="gantiTab('hadir',this)">📋 Daftar Hadir</button>
+    <button class="tab-btn" onclick="gantiTab('formatif',this)">📝 Nilai Formatif</button>
+    <button class="tab-btn" onclick="gantiTab('sumatif',this)">🎯 Nilai Sumatif</button>
+    <button class="tab-btn" onclick="gantiTab('catatan',this)">💬 Catatan Siswa</button>
+    <button class="tab-btn" onclick="gantiTab('rekap',this)">📊 Rekap Kelas</button>
+  </nav>
+</header>
+
+<!-- KONTROL BAR -->
+<div class="kontrol-bar">
+  <label>Guru:</label>
+  <input type="text" id="inputGuru" value="Nur Khasyia" style="width:150px;" oninput="updateSubHeader()">
+  <label>Semester:</label>
+  <select id="pilihSemester" onchange="renderInfoKelas()">
+    <option value="Ganjil">Ganjil</option>
+    <option value="Genap">Genap</option>
+  </select>
+  <label>TP:</label>
+  <input type="text" id="inputTP" value="2025/2026" style="width:88px;" oninput="updateSubHeader()">
+  <span style="color:var(--border);margin:0 4px;">│</span>
+  <label>Kelas Aktif:</label>
+  <div id="pillKelas" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+</div>
+
+<main class="konten">
+
+<!-- ══ PANEL KELOLA KELAS ══ -->
+<section class="panel aktif" id="panel-kelas">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;" class="kelas-wrap">
+
+    <!-- Tambah kelas manual -->
+    <div class="tabel-wrap">
+      <div class="tabel-header"><h3>➕ Tambah Kelas Manual</h3></div>
+      <div style="padding:18px;">
+        <p style="font-size:.82rem;color:var(--abu-gelap);margin-bottom:12px;">Pilih nama kelas untuk ditambahkan ke daftar.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-bottom:14px;" id="gridPilihKelas"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="inputNamaKelas" placeholder="Atau ketik: 9X" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.82rem;width:120px;">
+          <button class="btn btn-hijau" onclick="tambahKelasManual()">✅ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import dari Excel/CSV -->
+    <div class="tabel-wrap">
+      <div class="tabel-header"><h3>📂 Import dari File Excel/CSV</h3></div>
+      <div style="padding:18px;">
+        <div class="import-zone" id="importZone" onclick="document.getElementById('fileInput').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <div class="ikon">📄</div>
+          <p><strong>Klik atau drag & drop</strong> file .xlsx / .csv</p>
+          <p style="margin-top:4px;font-size:.74rem;">Kolom: No, Nama Peserta Didik</p>
+        </div>
+        <input type="file" id="fileInput" accept=".xlsx,.csv" style="display:none" onchange="handleFile(this)">
+        <div style="margin-top:10px;">
+          <label style="font-size:.8rem;font-weight:600;">Nama kelas untuk file ini:</label>
+          <input type="text" id="importNamaKelas" placeholder="contoh: 9I" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.8rem;width:110px;margin:6px 0 10px;display:block;">
+          <button class="btn btn-ungu" onclick="prosesImport()">📥 Import Siswa</button>
+        </div>
+        <div id="importStatus" style="margin-top:8px;font-size:.78rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daftar kelas terdaftar -->
+  <div class="tabel-wrap">
+    <div class="tabel-header">
+      <h3>📋 Kelas Terdaftar</h3>
+      <button class="btn btn-merah btn-sm" onclick="hapusSemuaKelas()">🗑️ Hapus Semua</button>
+    </div>
+    <div id="daftarKelasGrid" style="padding:12px;">
+      <p style="text-align:center;color:#bbb;padding:20px;font-size:.85rem;">Belum ada kelas terdaftar</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PANEL HADIR ══ -->
+<section class="panel" id="panel-hadir">
+  <div class="info-kelas" id="infoHadir"></div>
+  <div class="tombol-aksi">
+    <button class="btn btn-hijau" onclick="tambahPertemuan()">➕ Tambah Pertemuan</button>
+    <button class="btn btn-emas" onclick="simpanData(event)">💾 Simpan</button>
+    <button class="btn btn-abu" onclick="window.print()">🖨️ Cetak</button>
+    <button class="btn btn-merah btn-sm" onclick="resetHadir()">🔄 Reset Hadir</button>
+  </div>
+  <div class="tabel-wrap">
+    <div class="tabel-header">
+      <h3>📋 Daftar Hadir Peserta Didik</h3>
+      <span style="font-size:.74rem;opacity:.85;">H=Hadir · S=Sakit · I=Ijin · A=Alpa</span>
+    </div>
+    <div class="tabel-scroll"><table><thead id="headHadir"></thead><tbody id="bodyHadir"></tbody></table></div>
+    <div class="legenda">
+      <div class="legenda-item"><div class="legenda-titik" style="background:#e8f5ee;border:1px solid #27ae60;"></div>Hadir</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#fff8e1;border:1px solid #e67e22;"></div>Sakit</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#e8f0fb;border:1px solid #1a4d8a;"></div>Ijin</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#fdecea;border:1px solid #c0392b;"></div>Alpa</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PANEL FORMATIF ══ -->
+<section class="panel" id="panel-formatif">
+  <div class="info-kelas" id="infoFormatif"></div>
+  <div class="tombol-aksi">
+    <button class="btn btn-hijau" onclick="tambahTP()">➕ Tambah Tujuan Pembelajaran</button>
+    <button class="btn btn-emas" onclick="simpanData(event)">💾 Simpan</button>
+    <button class="btn btn-abu" onclick="window.print()">🖨️ Cetak</button>
+  </div>
+  <div class="tabel-wrap">
+    <div class="tabel-header">
+      <h3>📝 Nilai Asesmen Formatif IPA</h3>
+      <span style="font-size:.74rem;opacity:.85;">Skala 0–100 · Tuntas ≥ 85</span>
+    </div>
+    <div class="tabel-scroll"><table><thead id="headFormatif"></thead><tbody id="bodyFormatif"></tbody></table></div>
+    <div class="legenda">
+      <div class="legenda-item"><div class="legenda-titik" style="background:#e8f5ee;"></div>≥ 85 Tuntas</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#fdecea;"></div>&lt; 85 Remedial</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PANEL SUMATIF ══ -->
+<section class="panel" id="panel-sumatif">
+  <div class="info-kelas" id="infoSumatif"></div>
+  <div class="tombol-aksi">
+    <button class="btn btn-emas" onclick="simpanData(event)">💾 Simpan</button>
+    <button class="btn btn-abu" onclick="window.print()">🖨️ Cetak</button>
+  </div>
+  <div class="tabel-wrap">
+    <div class="tabel-header">
+      <h3>🎯 Nilai Sumatif IPA (9 Bab)</h3>
+      <span style="font-size:.74rem;opacity:.85;">Sumatif 1–9 per Bab · Tuntas ≥ 85</span>
+    </div>
+    <div class="tabel-scroll"><table><thead id="headSumatif"></thead><tbody id="bodySumatif"></tbody></table></div>
+    <div class="legenda">
+      <div class="legenda-item"><div class="legenda-titik" style="background:#e8f5ee;"></div>≥ 85 Tuntas</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#fdecea;"></div>&lt; 85 Remedial</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PANEL CATATAN ══ -->
+<section class="panel" id="panel-catatan">
+  <div class="info-kelas" id="infoCatatan"></div>
+  <div class="tombol-aksi">
+    <button class="btn btn-emas" onclick="simpanData(event)">💾 Simpan</button>
+    <button class="btn btn-abu" onclick="window.print()">🖨️ Cetak</button>
+    <button class="btn btn-hijau btn-sm" onclick="lihatRekapCatatan()">👁️ Ringkasan Catatan</button>
+  </div>
+  <div class="tabel-wrap">
+    <div class="tabel-header"><h3>💬 Catatan Perilaku & Perkembangan Siswa</h3></div>
+    <div class="tabel-scroll"><table><thead id="headCatatan"></thead><tbody id="bodyCatatan"></tbody></table></div>
+    <div class="legenda">
+      <div class="legenda-item"><div class="legenda-titik" style="background:#e8f5ee;border:1px solid #27ae60;"></div>Catatan Positif</div>
+      <div class="legenda-item"><div class="legenda-titik" style="background:#fdecea;border:1px solid #c0392b;"></div>Catatan Negatif</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PANEL REKAP ══ -->
+<section class="panel" id="panel-rekap">
+  <div class="info-kelas" id="infoRekap"></div>
+  <div class="tombol-aksi">
+    <button class="btn btn-hijau" onclick="renderRekap()">🔄 Perbarui Rekap</button>
+    <button class="btn btn-emas" onclick="simpanData(event)">💾 Simpan</button>
+    <button class="btn btn-abu" onclick="window.print()">🖨️ Cetak</button>
+  </div>
+  <div class="tabel-wrap" style="margin-bottom:16px;">
+    <div class="tabel-header"><h3>📊 Statistik Kelas</h3></div>
+    <div style="padding:14px;"><div class="stat-grid" id="statGrid"></div></div>
+  </div>
+  <div class="tabel-wrap">
+    <div class="tabel-header"><h3>📋 Rekap Seluruh Siswa</h3></div>
+    <div class="tabel-scroll"><table><thead id="headRekap"></thead><tbody id="bodyRekap"></tbody></table></div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="tutupModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <h2 id="modalJudul">Detail</h2>
+      <button class="modal-tutup" onclick="tutupModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ══════════════════════════════════════════════
+// KONSTANTA
+// ══════════════════════════════════════════════
+const SEMUA_KELAS = ['9A','9B','9C','9D','9E','9F','9G','9H','9I','9J','9K','9L','9M','9N'];
+const BAB_SUMATIF = ['Sumatif 1','Sumatif 2','Sumatif 3','Sumatif 4','Sumatif 5','Sumatif 6','Sumatif 7','Sumatif 8','Sumatif 9'];
+const TUNTAS_MIN = 85;
+
+// ══════════════════════════════════════════════
+// STATE (localStorage)
+// ══════════════════════════════════════════════
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('bukuGuru2') || 'null'); } catch { return null; }
+}
+function defaultKelasData() {
+  return {
+    siswa: [],
+    hadir: { pertemuan: 10, data: {} },
+    formatif: { tp: 4, data: {} },
+    sumatif: { data: {} },
+    catatan: { data: {} }
+  };
+}
+
+let state = loadState() || { kelas: {}, urutan: [] };
+// Migrasi dari versi lama (bukuGuru) jika ada
+(function migrasi() {
+  try {
+    const lama = JSON.parse(localStorage.getItem('bukuGuru') || 'null');
+    if (lama && state.urutan.length === 0) {
+      ['9I','9J'].forEach(k => {
+        if (lama[k]) {
+          state.kelas[k] = { ...defaultKelasData(), ...lama[k] };
+          if (!state.kelas[k].siswa || !state.kelas[k].siswa.length) {
+            state.kelas[k].siswa = SISWA_DEFAULT[k] || [];
+          }
+          if (!state.urutan.includes(k)) state.urutan.push(k);
+        }
+      });
+      simpanState();
+    }
+  } catch(e) {}
+})();
+
+const SISWA_DEFAULT = {
+  '9I': ['ADITYA WAHYU NUGROHO','AILSA ADARA AZALIA','AIRA MULIANTYA AL ZAHIRAH','ALFATHIR SHOLIHIN','Alyaa Sausan Savitri','ANGGUN SRI SABILLAH','ARTIKA FRENDIANA PRIYANKA','BRIAND JOANN SUKAMTO','CHIKO DAHLAN SUCHEMI','CITRA MULIA PUTERI SAIKU','CORI FELLY BORNEO','DESVITA ANASTASYA','DESY NOVIYANI','ERLANGGA RADITYA ANUGRAH BAGUS PRATAMA','GEORGE RICHIE PRATAMA',"MARSYA MIFTAHUSSA' ADAH",'MUH. AZHAR BONE','MUHAMMAD SALMAN ALFARISI','MUHAMMAD AKSAN SABASTIRAH SUBAKRI','MUHAMMAD BOBBY SATRIA RISWANSYAH','MUHAMMAD FITRAH RAMADHAN','MUHAMMAD JEFFRI ROESWAN ALFAROBI','MUHAMMAD RAFA ISHAK','NADILLA NUR ZAHROO','Naufal Aurellio Wahyudi','Nauval Hasnan Afif','NICKYTA ANGEL NOVRISHA','RANGGA ANDRIAN PERMADI','Rullivy Aurelia Rachman','SALSABILA','Shelly Fatikhatilr Rachma','SITI NUR AZIZAH'],
+  '9J': ['ABI MUHAMAD AMRULLAH','AINUN','ALYSA ARFA RAMADHANY','AMELIA OCTA ARIFIN','Amira Kasim','Aprilya Dwi Ranisyah','Attila Christian','Ayunda Almira Dzakira','Azaria Asher Eka Putra','DEMAS ADELIO RAMADHAN','DEVAN RIZKY ARVIAN','Fransisko Immanuel Simanjuntak','Geysha Samba','IRMA HATIKA RAMADANI','KEANU PANJAITAN','KEENAR HANNA AINAYA ZAHZI','KELTRI JULIANTO TIPA','Kenzie Faste Siregar','KHANZA SAFINATUNNAZA','LIGIT PUTRI WIMPIANUS','LUCKY CAESAR MAULANA','MARSYA ORYZA','Muhammad Rifqi Muazzam','Naufal Khoirullah','NIKEN APRELIA AZHARA','NIZAM KHADAFA RAMADHAN','QITARAH PUTRI AZZAHRA','SALSABILA AZZAHRA','SIFRA DATU SIRENDEN','TANTOWI PUTRA GUMILANG','YOLLANDA WIDIASTUTI WIJAYA','ZEFANYA RIBKA PUTRI SAMBOW']
+};
+
+// Pastikan 9I dan 9J ada by default jika state baru
+if (state.urutan.length === 0) {
+  ['9I','9J'].forEach(k => {
+    state.kelas[k] = defaultKelasData();
+    state.kelas[k].siswa = SISWA_DEFAULT[k];
+    state.urutan.push(k);
+  });
+  simpanState();
+}
+
+function simpanState() {
+  localStorage.setItem('bukuGuru2', JSON.stringify(state));
+}
+function simpanData(e) {
+  simpanState();
+  if (e && e.target) {
+    const btn = e.target;
+    const ori = btn.textContent;
+    btn.textContent = '✅ Tersimpan!';
+    setTimeout(() => btn.textContent = ori, 1500);
+  }
+}
+
+// ══════════════════════════════════════════════
+// KELAS AKTIF
+// ══════════════════════════════════════════════
+let kelasAktif = state.urutan[0] || '';
+let tabAktif = 'kelas';
+let importedSiswa = [];
+
+function getKelas() { return state.kelas[kelasAktif] || defaultKelasData(); }
+function getSiswa() { return getKelas().siswa || []; }
+
+// ══════════════════════════════════════════════
+// NAVIGASI TAB
+// ══════════════════════════════════════════════
+function gantiTab(tab, btn) {
+  tabAktif = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('aktif'));
+  if (btn) btn.classList.add('aktif');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('aktif'));
+  document.getElementById('panel-' + tab).classList.add('aktif');
+  render();
+}
+
+function updateSubHeader() {
+  const guru = document.getElementById('inputGuru').value;
+  const tp = document.getElementById('inputTP').value;
+  document.getElementById('subHeader').textContent = `${guru} · SMP · TP ${tp}`;
+}
+
+// ══════════════════════════════════════════════
+// RENDER GLOBAL
+// ══════════════════════════════════════════════
+function render() {
+  renderPillKelas();
+  renderInfoKelas();
+  if (tabAktif === 'kelas') renderPanelKelas();
+  else if (tabAktif === 'hadir') renderHadir();
+  else if (tabAktif === 'formatif') renderFormatif();
+  else if (tabAktif === 'sumatif') renderSumatif();
+  else if (tabAktif === 'catatan') renderCatatan();
+  else if (tabAktif === 'rekap') renderRekap();
+}
+
+function renderPillKelas() {
+  const cont = document.getElementById('pillKelas');
+  if (state.urutan.length === 0) {
+    cont.innerHTML = '<span style="font-size:.78rem;color:#bbb;">Belum ada kelas</span>';
+    return;
+  }
+  cont.innerHTML = state.urutan.map(k =>
+    `<button class="kelas-pill ${k===kelasAktif?'aktif':''}" onclick="pilihKelas('${k}')">${k}</button>`
+  ).join('');
+}
+
+function pilihKelas(k) {
+  kelasAktif = k;
+  renderPillKelas();
+  renderInfoKelas();
+  if (tabAktif !== 'kelas') render();
+}
+
+function renderInfoKelas() {
+  const sem = document.getElementById('pilihSemester').value;
+  const tp  = document.getElementById('inputTP').value;
+  const guru = document.getElementById('inputGuru').value;
+  const siswa = getSiswa();
+  const html = kelasAktif
+    ? `<div class="badge">Kelas ${kelasAktif}</div>
+       <span>Semester: <strong>${sem}</strong></span>
+       <span>TP: <strong>${tp}</strong></span>
+       <span>Jumlah Siswa: <strong>${siswa.length}</strong></span>
+       <span>Guru: <strong>${guru}</strong></span>`
+    : '<span style="color:#bbb;">Pilih kelas terlebih dahulu</span>';
+  ['infoHadir','infoFormatif','infoSumatif','infoCatatan','infoRekap']
+    .forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=html; });
+}
+
+// ══════════════════════════════════════════════
+// PANEL KELOLA KELAS
+// ══════════════════════════════════════════════
+function renderPanelKelas() {
+  // Grid pilih kelas
+  const grid = document.getElementById('gridPilihKelas');
+  grid.innerHTML = SEMUA_KELAS.map(k => {
+    const ada = state.urutan.includes(k);
+    return `<button class="btn ${ada?'btn-abu':'btn-hijau'} btn-sm" ${ada?'disabled title="Sudah ada"':''} onclick="tambahKelasFromGrid('${k}')">${k}${ada?' ✓':''}</button>`;
+  }).join('');
+
+  // Daftar kelas terdaftar
+  const cont = document.getElementById('daftarKelasGrid');
+  if (state.urutan.length === 0) {
+    cont.innerHTML = '<p style="text-align:center;color:#bbb;padding:20px;font-size:.85rem;">Belum ada kelas</p>';
+    return;
+  }
+  cont.innerHTML = '<div class="kelas-grid">' + state.urutan.map(k => {
+    const n = (state.kelas[k]?.siswa||[]).length;
+    return `<div class="kelas-kartu ${k===kelasAktif?'aktif-kelas':''}" onclick="pilihKelas('${k}')">
+      <button class="hapus-kelas" onclick="event.stopPropagation();hapusKelas('${k}')" title="Hapus kelas">✕</button>
+      <div class="nama-kelas">${k}</div>
+      <div class="info-siswa">${n} siswa</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function tambahKelasFromGrid(k) {
+  if (state.urutan.includes(k)) return;
+  state.kelas[k] = defaultKelasData();
+  state.urutan.push(k);
+  state.urutan.sort();
+  kelasAktif = k;
+  simpanState();
+  render();
+}
+
+function tambahKelasManual() {
+  let nama = document.getElementById('inputNamaKelas').value.trim().toUpperCase();
+  if (!nama) return;
+  if (!nama.startsWith('9')) nama = '9' + nama;
+  if (state.urutan.includes(nama)) { alert(`Kelas ${nama} sudah ada!`); return; }
+  state.kelas[nama] = defaultKelasData();
+  state.urutan.push(nama);
+  state.urutan.sort();
+  kelasAktif = nama;
+  document.getElementById('inputNamaKelas').value = '';
+  simpanState();
+  render();
+}
+
+function hapusKelas(k) {
+  if (!confirm(`Hapus kelas ${k}? Semua data akan hilang.`)) return;
+  delete state.kelas[k];
+  state.urutan = state.urutan.filter(x => x !== k);
+  if (kelasAktif === k) kelasAktif = state.urutan[0] || '';
+  simpanState();
+  render();
+}
+
+function hapusSemuaKelas() {
+  if (!confirm('Hapus SEMUA kelas dan data? Tidak bisa dibatalkan!')) return;
+  state = { kelas: {}, urutan: [] };
+  kelasAktif = '';
+  simpanState();
+  render();
+}
+
+// ══════════════════════════════════════════════
+// IMPORT FILE
+// ══════════════════════════════════════════════
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('importZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) prosesFile(file);
+}
+function handleFile(input) {
+  if (input.files[0]) prosesFile(input.files[0]);
+}
+function prosesFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      // Ambil nama siswa: cari kolom yang berisi nama (bukan angka, tidak kosong)
+      let namaList = [];
+      rows.forEach(row => {
+        row.forEach((cell, ci) => {
+          const s = String(cell).trim();
+          // Cek apakah ini baris siswa: ada angka di kolom awal dan nama di kolom berikutnya
+          if (ci === 1 && s && isNaN(s) && s.length > 2 &&
+              !['nama','peserta','didik','no','nomor'].includes(s.toLowerCase()) &&
+              !/tahun|kelas|semester|tanggal|guru/i.test(s)) {
+            namaList.push(s);
+          }
+        });
+      });
+      // Fallback: coba sheet lain jika nama tidak ditemukan
+      if (namaList.length === 0) {
+        wb.SheetNames.forEach(sn => {
+          const ws2 = wb.Sheets[sn];
+          const rows2 = XLSX.utils.sheet_to_json(ws2, { header:1, defval:'' });
+          rows2.forEach(row => {
+            const s = String(row[1]||'').trim();
+            if (s && isNaN(s) && s.length>2 && !/tahun|kelas|semester|nama|no|tanggal|guru|peserta/i.test(s)) {
+              namaList.push(s);
+            }
+          });
+        });
+      }
+      importedSiswa = [...new Set(namaList)].filter(Boolean);
+      document.getElementById('importStatus').innerHTML =
+        importedSiswa.length
+          ? `<span style="color:var(--hijau);">✅ ${importedSiswa.length} nama ditemukan. Isi nama kelas lalu klik Import.</span>`
+          : `<span style="color:var(--merah);">⚠️ Nama siswa tidak terdeteksi. Pastikan kolom B berisi nama.</span>`;
+    } catch(err) {
+      document.getElementById('importStatus').innerHTML = `<span style="color:var(--merah);">❌ Gagal membaca file: ${err.message}</span>`;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function prosesImport() {
+  if (!importedSiswa.length) { alert('Belum ada data siswa. Import file dulu.'); return; }
+  let nama = document.getElementById('importNamaKelas').value.trim().toUpperCase();
+  if (!nama) { alert('Isi nama kelas terlebih dahulu!'); return; }
+  if (!nama.startsWith('9')) nama = '9' + nama;
+  if (state.urutan.includes(nama)) {
+    if (!confirm(`Kelas ${nama} sudah ada. Timpa data siswa?`)) return;
+  } else {
+    state.kelas[nama] = defaultKelasData();
+    state.urutan.push(nama);
+    state.urutan.sort();
+  }
+  state.kelas[nama].siswa = importedSiswa;
+  kelasAktif = nama;
+  importedSiswa = [];
+  document.getElementById('importNamaKelas').value = '';
+  document.getElementById('importStatus').innerHTML = `<span style="color:var(--hijau);">✅ Kelas ${nama} berhasil diimport!</span>`;
+  simpanState();
+  render();
+}
+
+// ══════════════════════════════════════════════
+// DAFTAR HADIR
+// ══════════════════════════════════════════════
+function renderHadir() {
+  if (!kelasAktif) { document.getElementById('bodyHadir').innerHTML = '<tr><td colspan="99" style="text-align:center;color:#bbb;padding:20px;">Pilih kelas terlebih dahulu</td></tr>'; return; }
+  const kd = getKelas();
+  const n = kd.hadir.pertemuan;
+  const siswa = getSiswa();
+  if (!kd.hadir.data) kd.hadir.data = {};
+
+  let thP = '';
+  for (let i=1;i<=n;i++) thP += `<th>${i}</th>`;
+  document.getElementById('headHadir').innerHTML = `<tr>
+    <th style="width:34px">No</th>
+    <th class="th-nama">Nama Peserta Didik</th>
+    ${thP}
+    <th style="background:#fff8e1;color:#b7770d;">S</th>
+    <th style="background:#e8f0fb;color:#1a4d8a;">I</th>
+    <th style="background:#fdecea;color:#c0392b;">A</th>
+    <th>Hadir</th>
+  </tr>`;
+
+  let rows = '';
+  siswa.forEach((nama,si) => {
+    if (!kd.hadir.data[si]) kd.hadir.data[si] = {};
+    let sel='', s=0,i=0,a=0,h=0;
+    for (let p=1;p<=n;p++) {
+      const v = kd.hadir.data[si][p]||'';
+      if(v==='S')s++; else if(v==='I')i++; else if(v==='A')a++; else if(v==='H')h++;
+      const kls = v==='H'?'hadir':v==='S'?'sakit':v==='I'?'ijin':v==='A'?'alpa':'';
+      sel+=`<td><input class="sel-input ${kls}" type="text" maxlength="1" value="${v}" title="P${p}"
+        oninput="ubahHadir(${si},${p},this)"></td>`;
+    }
+    rows+=`<tr><td class="td-no">${si+1}</td><td class="td-nama">${nama}</td>${sel}
+      <td class="rekap-s">${s||'–'}</td><td class="rekap-i">${i||'–'}</td>
+      <td class="rekap-a">${a||'–'}</td><td class="rekap-h">${h}</td></tr>`;
+  });
+  document.getElementById('bodyHadir').innerHTML = rows;
+}
+
+function ubahHadir(si,p,el) {
+  const v = el.value.toUpperCase(); el.value=v;
+  el.className='sel-input '+(v==='H'?'hadir':v==='S'?'sakit':v==='I'?'ijin':v==='A'?'alpa':'');
+  getKelas().hadir.data[si][p]=v;
+  // Update rekap baris
+  const row=el.closest('tr'); const inputs=row.querySelectorAll('.sel-input');
+  let s=0,i=0,a=0,h=0;
+  inputs.forEach(inp=>{if(inp.value==='S')s++;else if(inp.value==='I')i++;else if(inp.value==='A')a++;else if(inp.value==='H')h++;});
+  const cells=row.querySelectorAll('td'); const L=cells.length;
+  cells[L-4].textContent=s||'–'; cells[L-3].textContent=i||'–';
+  cells[L-2].textContent=a||'–'; cells[L-1].textContent=h;
+  simpanState();
+}
+
+function tambahPertemuan() {
+  getKelas().hadir.pertemuan++; renderHadir();
+}
+function resetHadir() {
+  if(!confirm('Reset semua data hadir kelas ini?')) return;
+  const kd=getKelas(); kd.hadir={pertemuan:10,data:{}}; renderHadir();
+}
+
+// ══════════════════════════════════════════════
+// NILAI FORMATIF
+// ══════════════════════════════════════════════
+function nilaiKls(v) {
+  if(v===''||v===undefined||v===null) return '';
+  return parseFloat(v)>=TUNTAS_MIN?'tuntas':'remedial';
+}
+
+function renderFormatif() {
+  if (!kelasAktif) return;
+  const kd=getKelas(); const n=kd.formatif.tp; const siswa=getSiswa();
+  if(!kd.formatif.data) kd.formatif.data={};
+
+  let thTP='', thSub='';
+  for(let t=1;t<=n;t++) {
+    thTP+=`<th colspan="3" style="background:#e8f5ee;color:var(--hijau);">TP ${t}</th>`;
+    thSub+=`<th>A1</th><th>A2</th><th>A3</th>`;
+  }
+  document.getElementById('headFormatif').innerHTML=`
+    <tr><th rowspan="2" style="width:34px">No</th><th rowspan="2" class="th-nama">Nama Peserta Didik</th>${thTP}<th rowspan="2">Rata²</th><th rowspan="2">Keterangan</th></tr>
+    <tr>${thSub}</tr>`;
+
+  let rows='';
+  siswa.forEach((nama,si)=>{
+    if(!kd.formatif.data[si]) kd.formatif.data[si]={};
+    let cols='', vals=[];
+    for(let t=1;t<=n;t++) for(let a=1;a<=3;a++) {
+      const key=`tp${t}_a${a}`; const val=kd.formatif.data[si][key]??'';
+      if(val!=='') vals.push(parseFloat(val));
+      cols+=`<td><input class="sel-input ${nilaiKls(val)}" type="text" inputmode="numeric" maxlength="3" value="${val}" placeholder="–"
+        oninput="ubahNilaiInput('formatif',${si},'${key}',this)"
+        onchange="ubahNilaiSelesai('formatif',${si},'${key}',this)" style="width:46px;"></td>`;
+    }
+    const rata=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'–';
+    const ket=rata==='–'?'–':parseFloat(rata)>=TUNTAS_MIN?'<span class="badge-tuntas">Tuntas</span>':'<span class="badge-remedial">Remedial</span>';
+    rows+=`<tr><td class="td-no">${si+1}</td><td class="td-nama">${nama}</td>${cols}
+      <td style="font-weight:700;color:${rata==='–'?'#aaa':parseFloat(rata)>=TUNTAS_MIN?'var(--hijau)':'var(--merah)'};">${rata}</td>
+      <td>${ket}</td></tr>`;
+  });
+  document.getElementById('bodyFormatif').innerHTML=rows;
+}
+
+function tambahTP() { getKelas().formatif.tp++; renderFormatif(); }
+
+// ══════════════════════════════════════════════
+// NILAI SUMATIF (9 BAB)
+// ══════════════════════════════════════════════
+function renderSumatif() {
+  if (!kelasAktif) return;
+  const kd=getKelas(); const siswa=getSiswa();
+  if(!kd.sumatif.data) kd.sumatif.data={};
+
+  // Header nama bab bisa diedit
+  if(!kd.sumatif.namaBAB) kd.sumatif.namaBAB=[...BAB_SUMATIF];
+  const nB=kd.sumatif.namaBAB;
+
+  let thBab=nB.map((b,bi)=>`<th style="background:#ede8fb;color:#5b3fa0;min-width:72px;">
+    <input value="${b}" style="background:transparent;border:none;font-size:.72rem;font-weight:700;color:#5b3fa0;text-align:center;width:68px;cursor:pointer;"
+      oninput="ubahNamaBAB(${bi},this)"></th>`).join('');
+
+  document.getElementById('headSumatif').innerHTML=`<tr>
+    <th style="width:34px">No</th>
+    <th class="th-nama">Nama Peserta Didik</th>
+    ${thBab}
+    <th>Rata²</th>
+    <th>Nilai Rapor</th>
+    <th>Keterangan</th>
+  </tr>`;
+
+  let rows='';
+  siswa.forEach((nama,si)=>{
+    if(!kd.sumatif.data[si]) kd.sumatif.data[si]={};
+    let cols='', vals=[];
+    nB.forEach((_,bi)=>{
+      const key=`b${bi}`; const val=kd.sumatif.data[si][key]??'';
+      if(val!=='') vals.push(parseFloat(val));
+      const kls=nilaiKls(val);
+      cols+=`<td><input class="sel-input ${kls}" type="text" inputmode="numeric" maxlength="3" value="${val}" placeholder="–"
+        oninput="ubahNilaiInput('sumatif',${si},'${key}',this)"
+        onchange="ubahNilaiSelesai('sumatif',${si},'${key}',this)" style="width:52px;"></td>`;
+    });
+    const rata=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'–';
+    const rapor=kd.sumatif.data[si]['rapor']??'';
+    // Keterangan berdasar rata-rata
+    const ketVal=rata==='–'?'–':parseFloat(rata)>=TUNTAS_MIN?'<span class="badge-tuntas">Tuntas</span>':'<span class="badge-remedial">Remedial</span>';
+    rows+=`<tr><td class="td-no">${si+1}</td><td class="td-nama">${nama}</td>${cols}
+      <td style="font-weight:700;">${rata}</td>
+      <td><input class="sel-input" type="text" inputmode="numeric" maxlength="3" value="${rapor}" placeholder="–"
+        oninput="ubahNilaiInput('sumatif',${si},'rapor',this)"
+        onchange="ubahNilaiSelesai('sumatif',${si},'rapor',this)" style="width:55px;"></td>
+      <td>${ketVal}</td></tr>`;
+  });
+  document.getElementById('bodySumatif').innerHTML=rows;
+}
+
+function ubahNamaBAB(bi, el) {
+  const kd=getKelas();
+  if(!kd.sumatif.namaBAB) kd.sumatif.namaBAB=[...BAB_SUMATIF];
+  kd.sumatif.namaBAB[bi]=el.value;
+  simpanState();
+}
+
+// Dipanggil saat mengetik — hanya saring karakter non-angka & update warna
+function ubahNilaiInput(tipe, si, key, el) {
+  // Hanya izinkan angka
+  el.value = el.value.replace(/[^0-9]/g, '');
+  // Update warna langsung tanpa validasi batas (masih dalam proses ketik)
+  el.className = 'sel-input ' + nilaiKls(el.value);
+}
+
+// Dipanggil saat pindah sel / tekan Tab / Enter — validasi & update rata-rata
+function ubahNilaiSelesai(tipe, si, key, el) {
+  let v = el.value.trim();
+  if (v === '') {
+    // Kosongkan
+    getKelas()[tipe].data[si][key] = '';
+    el.className = 'sel-input';
+  } else {
+    let n = parseInt(v, 10);
+    if (isNaN(n)) n = 0;
+    if (n < 0)   n = 0;
+    if (n > 100) n = 100;
+    el.value = n;
+    getKelas()[tipe].data[si][key] = n;
+    el.className = 'sel-input ' + nilaiKls(n);
+  }
+  simpanState();
+
+  // Update rata-rata & keterangan di baris yang sama (tanpa render ulang seluruh tabel)
+  const row = el.closest('tr');
+  const inputs = row.querySelectorAll('input[type="text"][inputmode="numeric"]');
+  let vals = [];
+  inputs.forEach(inp => {
+    // Lewati kolom Nilai Rapor (kolom terakhir di sumatif) dari perhitungan rata-rata bab
+    if (tipe === 'sumatif' && inp === row.querySelectorAll('input[type="text"][inputmode="numeric"]')[inputs.length-1] && key !== 'rapor') return;
+    const n = parseFloat(inp.value);
+    if (inp.value !== '' && !isNaN(n)) vals.push(n);
+  });
+
+  // Untuk sumatif: kecualikan kolom rapor dari rata-rata bab
+  if (tipe === 'sumatif') {
+    vals = [];
+    const allInputs = row.querySelectorAll('input[type="text"][inputmode="numeric"]');
+    // Semua input kecuali yang terakhir (rapor)
+    for (let i = 0; i < allInputs.length - 1; i++) {
+      const n = parseFloat(allInputs[i].value);
+      if (allInputs[i].value !== '' && !isNaN(n)) vals.push(n);
+    }
+  }
+
+  const rata = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '–';
+  const ketHTML = rata === '–' ? '–'
+    : parseFloat(rata) >= TUNTAS_MIN
+      ? '<span class="badge-tuntas">Tuntas</span>'
+      : '<span class="badge-remedial">Remedial</span>';
+
+  const cells = row.querySelectorAll('td');
+  if (tipe === 'formatif') {
+    cells[cells.length-2].textContent = rata;
+    cells[cells.length-2].style.fontWeight = '700';
+    cells[cells.length-2].style.color = rata==='–'?'#aaa':parseFloat(rata)>=TUNTAS_MIN?'var(--hijau)':'var(--merah)';
+    cells[cells.length-1].innerHTML = ketHTML;
+  } else if (tipe === 'sumatif') {
+    cells[cells.length-3].textContent = rata;
+    cells[cells.length-3].style.fontWeight = '700';
+    cells[cells.length-1].innerHTML = ketHTML;
+  }
+}
+
+// ══════════════════════════════════════════════
+// CATATAN SISWA
+// ══════════════════════════════════════════════
+function renderCatatan() {
+  if(!kelasAktif) return;
+  const kd=getKelas(); const siswa=getSiswa();
+  if(!kd.catatan.data) kd.catatan.data={};
+
+  document.getElementById('headCatatan').innerHTML=`<tr>
+    <th style="width:34px">No</th>
+    <th class="th-nama" style="min-width:195px">Nama Peserta Didik</th>
+    <th style="min-width:250px;background:#e8f5ee;color:var(--hijau);">✅ Catatan Positif</th>
+    <th style="min-width:250px;background:#fdecea;color:var(--merah);">⚠️ Catatan Negatif / Perhatian</th>
+    <th style="min-width:195px">📌 Tindak Lanjut</th>
+    <th style="min-width:115px">📅 Tanggal</th>
+  </tr>`;
+
+  let rows='';
+  siswa.forEach((nama,si)=>{
+    if(!kd.catatan.data[si]) kd.catatan.data[si]={positif:'',negatif:'',tindak:'',tanggal:''};
+    const c=kd.catatan.data[si];
+    rows+=`<tr>
+      <td class="td-no">${si+1}</td>
+      <td class="td-nama">${nama}</td>
+      <td><textarea class="catatan-input positif" placeholder="Prestasi, sikap baik, perkembangan positif..."
+        oninput="ubahCatatan(${si},'positif',this)">${c.positif||''}</textarea></td>
+      <td><textarea class="catatan-input negatif" placeholder="Tantangan, perilaku perlu perhatian, hambatan..."
+        oninput="ubahCatatan(${si},'negatif',this)">${c.negatif||''}</textarea></td>
+      <td><textarea class="catatan-input" placeholder="Rencana tindak lanjut..."
+        oninput="ubahCatatan(${si},'tindak',this)">${c.tindak||''}</textarea></td>
+      <td><input type="date" class="sel-input" style="width:120px;"
+        value="${c.tanggal||''}" oninput="ubahCatatan(${si},'tanggal',this)"></td>
+    </tr>`;
+  });
+  document.getElementById('bodyCatatan').innerHTML=rows;
+}
+
+function ubahCatatan(si,field,el) {
+  const kd=getKelas();
+  if(!kd.catatan.data[si]) kd.catatan.data[si]={};
+  kd.catatan.data[si][field]=el.value;
+  simpanState();
+}
+
+function lihatRekapCatatan() {
+  const siswa=getSiswa(); const d=getKelas().catatan;
+  let html='';
+  siswa.forEach((nama,si)=>{
+    const c=d.data[si]||{};
+    if(c.positif||c.negatif||c.tindak) {
+      html+=`<div style="margin-bottom:14px;padding:11px;border-radius:8px;background:#f8f9fa;border-left:4px solid var(--hijau);">
+        <div style="font-weight:700;margin-bottom:7px;">${si+1}. ${nama}</div>
+        ${c.positif?`<div style="color:var(--hijau);font-size:.8rem;margin-bottom:3px;">✅ ${c.positif}</div>`:''}
+        ${c.negatif?`<div style="color:var(--merah);font-size:.8rem;margin-bottom:3px;">⚠️ ${c.negatif}</div>`:''}
+        ${c.tindak?`<div style="color:var(--biru);font-size:.8rem;">📌 ${c.tindak}</div>`:''}
+        ${c.tanggal?`<div style="color:#aaa;font-size:.72rem;margin-top:3px;">📅 ${c.tanggal}</div>`:''}
+      </div>`;
+    }
+  });
+  bukaModal(`Ringkasan Catatan — Kelas ${kelasAktif}`, html||'<div style="text-align:center;color:#bbb;padding:24px;">Belum ada catatan diisi</div>');
+}
+
+// ══════════════════════════════════════════════
+// REKAP KELAS
+// ══════════════════════════════════════════════
+function renderRekap() {
+  if(!kelasAktif) return;
+  const kd=getKelas(); const siswa=getSiswa();
+  const nP=kd.hadir.pertemuan; const nTP=kd.formatif.tp;
+  const nB=(kd.sumatif.namaBAB||BAB_SUMATIF).length;
+  const namaBAB=kd.sumatif.namaBAB||BAB_SUMATIF;
+
+  let totS=0,totI=0,totA=0,nilaiF=[],nilaiS=[],tunF=0,remF=0,tunS=0,remS=0;
+  siswa.forEach((nama,si)=>{
+    const hd=kd.hadir.data[si]||{};
+    for(let p=1;p<=nP;p++){const v=hd[p]||'';if(v==='S')totS++;else if(v==='I')totI++;else if(v==='A')totA++;}
+    let vf=[];
+    for(let t=1;t<=nTP;t++) for(let a=1;a<=3;a++){const v=kd.formatif.data[si]?.[`tp${t}_a${a}`]; if(v!==''&&v!=null)vf.push(parseFloat(v));}
+    if(vf.length){const r=vf.reduce((a,b)=>a+b,0)/vf.length; nilaiF.push(r); if(r>=TUNTAS_MIN)tunF++;else remF++;}
+    let vs=[];
+    for(let b=0;b<nB;b++){const v=kd.sumatif.data[si]?.[`b${b}`]; if(v!==''&&v!=null)vs.push(parseFloat(v));}
+    if(vs.length){const r=vs.reduce((a,b)=>a+b,0)/vs.length; nilaiS.push(r); if(r>=TUNTAS_MIN)tunS++;else remS++;}
+  });
+  const rataF=nilaiF.length?(nilaiF.reduce((a,b)=>a+b,0)/nilaiF.length).toFixed(1):'–';
+  const rataS=nilaiS.length?(nilaiS.reduce((a,b)=>a+b,0)/nilaiS.length).toFixed(1):'–';
+
+  document.getElementById('statGrid').innerHTML=`
+    <div class="stat-kotak"><div class="angka">${siswa.length}</div><div class="ket">Jumlah Siswa</div></div>
+    <div class="stat-kotak orange"><div class="angka">${totS}</div><div class="ket">Total Sakit</div></div>
+    <div class="stat-kotak biru"><div class="angka">${totI}</div><div class="ket">Total Ijin</div></div>
+    <div class="stat-kotak merah"><div class="angka">${totA}</div><div class="ket">Total Alpa</div></div>
+    <div class="stat-kotak"><div class="angka">${rataF}</div><div class="ket">Rata² Formatif</div></div>
+    <div class="stat-kotak"><div class="angka">${rataS}</div><div class="ket">Rata² Sumatif</div></div>
+    <div class="stat-kotak"><div class="angka" style="color:var(--hijau);">${tunF}</div><div class="ket">Tuntas Formatif</div></div>
+    <div class="stat-kotak merah"><div class="angka">${remF}</div><div class="ket">Remedial Formatif</div></div>
+    <div class="stat-kotak"><div class="angka" style="color:var(--hijau);">${tunS}</div><div class="ket">Tuntas Sumatif</div></div>
+    <div class="stat-kotak merah"><div class="angka">${remS}</div><div class="ket">Remedial Sumatif</div></div>`;
+
+  const thBab=namaBAB.map(b=>`<th style="min-width:58px;font-size:.7rem;">${b}</th>`).join('');
+  document.getElementById('headRekap').innerHTML=`<tr>
+    <th style="width:30px">No</th>
+    <th class="th-nama">Nama</th>
+    <th style="background:#e67e22;color:#fff;">S</th>
+    <th style="background:var(--biru);color:#fff;">I</th>
+    <th style="background:var(--merah);color:#fff;">A</th>
+    <th style="background:var(--hijau);color:#fff;">Hadir</th>
+    <th style="background:#e8f5ee;color:var(--hijau);">Rata² Formatif</th>
+    ${thBab}
+    <th>Rata² Sumatif</th>
+    <th>Rapor</th>
+    <th>Keterangan</th>
+    <th>Catatan</th>
+  </tr>`;
+
+  let rows='';
+  siswa.forEach((nama,si)=>{
+    const hd=kd.hadir.data[si]||{};
+    let s=0,i=0,a=0,h=0;
+    for(let p=1;p<=nP;p++){const v=hd[p]||'';if(v==='S')s++;else if(v==='I')i++;else if(v==='A')a++;else if(v==='H')h++;}
+    let vf=[];
+    for(let t=1;t<=nTP;t++) for(let aa=1;aa<=3;aa++){const v=kd.formatif.data[si]?.[`tp${t}_a${aa}`]; if(v!==''&&v!=null)vf.push(parseFloat(v));}
+    const rF=vf.length?(vf.reduce((x,y)=>x+y,0)/vf.length).toFixed(1):'–';
+    let colsB='', vs2=[];
+    for(let b=0;b<nB;b++){
+      const v=kd.sumatif.data[si]?.[`b${b}`]??'';
+      if(v!=='') vs2.push(parseFloat(v));
+      colsB+=`<td><span class="sel-input ${nilaiKls(v)}" style="display:inline-block;padding:3px 5px;">${v||'–'}</span></td>`;
+    }
+    const rS=vs2.length?(vs2.reduce((x,y)=>x+y,0)/vs2.length).toFixed(1):'–';
+    const rapor=kd.sumatif.data[si]?.['rapor']||'–';
+    const ket=rS==='–'?'–':parseFloat(rS)>=TUNTAS_MIN?'<span class="badge-tuntas">Tuntas</span>':'<span class="badge-remedial">Remedial</span>';
+    const cat=kd.catatan.data[si]||{};
+    const catIco=cat.positif&&cat.negatif?'✅⚠️':cat.positif?'✅':cat.negatif?'⚠️':'–';
+    rows+=`<tr>
+      <td class="td-no" style="cursor:pointer;" onclick="modalSiswa(${si})">🔍</td>
+      <td class="td-nama" style="cursor:pointer;" onclick="modalSiswa(${si})">${nama}</td>
+      <td class="rekap-s">${s||'–'}</td><td class="rekap-i">${i||'–'}</td>
+      <td class="rekap-a">${a||'–'}</td><td class="rekap-h">${h}</td>
+      <td style="font-weight:700;color:${rF==='–'?'#aaa':parseFloat(rF)>=TUNTAS_MIN?'var(--hijau)':'var(--merah)'};">${rF}</td>
+      ${colsB}
+      <td style="font-weight:700;">${rS}</td>
+      <td>${rapor}</td>
+      <td>${ket}</td>
+      <td>${catIco}</td>
+    </tr>`;
+  });
+  document.getElementById('bodyRekap').innerHTML=rows;
+}
+
+// ══════════════════════════════════════════════
+// MODAL DETAIL SISWA
+// ══════════════════════════════════════════════
+function modalSiswa(si) {
+  const nama=getSiswa()[si];
+  const kd=getKelas();
+  const nP=kd.hadir.pertemuan; const nTP=kd.formatif.tp;
+  const nB=(kd.sumatif.namaBAB||BAB_SUMATIF).length;
+
+  let s=0,i=0,a=0,h=0;
+  const hd=kd.hadir.data[si]||{};
+  for(let p=1;p<=nP;p++){const v=hd[p]||'';if(v==='S')s++;else if(v==='I')i++;else if(v==='A')a++;else if(v==='H')h++;}
+
+  let vf=[];
+  for(let t=1;t<=nTP;t++) for(let aa=1;aa<=3;aa++){const v=kd.formatif.data[si]?.[`tp${t}_a${aa}`]; if(v!==''&&v!=null)vf.push(parseFloat(v));}
+  const rF=vf.length?(vf.reduce((x,y)=>x+y,0)/vf.length).toFixed(1):'–';
+
+  let vs=[];
+  for(let b=0;b<nB;b++){const v=kd.sumatif.data[si]?.[`b${b}`]; if(v!==''&&v!=null)vs.push(parseFloat(v));}
+  const rS=vs.length?(vs.reduce((x,y)=>x+y,0)/vs.length).toFixed(1):'–';
+
+  const cat=kd.catatan.data[si]||{};
+  const ketF=rF==='–'?'–':parseFloat(rF)>=TUNTAS_MIN?'<span class="badge-tuntas">Tuntas</span>':'<span class="badge-remedial">Remedial</span>';
+  const ketS=rS==='–'?'–':parseFloat(rS)>=TUNTAS_MIN?'<span class="badge-tuntas">Tuntas</span>':'<span class="badge-remedial">Remedial</span>';
+
+  bukaModal(`Detail — ${nama}`, `
+    <div class="modal-seksi"><h4>🏫 Informasi</h4>
+      <div class="rekap-baris"><span class="label">Kelas</span><span class="nilai">${kelasAktif}</span></div>
+      <div class="rekap-baris"><span class="label">No Urut</span><span class="nilai">${si+1}</span></div>
+    </div>
+    <div class="modal-seksi"><h4>📋 Kehadiran</h4>
+      <div class="rekap-baris"><span class="label">Hadir</span><span class="nilai rekap-h">${h} kali</span></div>
+      <div class="rekap-baris"><span class="label">Sakit</span><span class="nilai rekap-s">${s} kali</span></div>
+      <div class="rekap-baris"><span class="label">Ijin</span><span class="nilai rekap-i">${i} kali</span></div>
+      <div class="rekap-baris"><span class="label">Alpa</span><span class="nilai rekap-a">${a} kali</span></div>
+    </div>
+    <div class="modal-seksi"><h4>📝 Nilai Formatif</h4>
+      <div class="rekap-baris"><span class="label">Rata-rata</span><span class="nilai">${rF}</span></div>
+      <div class="rekap-baris"><span class="label">Status</span><span class="nilai">${ketF}</span></div>
+    </div>
+    <div class="modal-seksi"><h4>🎯 Nilai Sumatif</h4>
+      <div class="rekap-baris"><span class="label">Rata-rata</span><span class="nilai">${rS}</span></div>
+      <div class="rekap-baris"><span class="label">Status</span><span class="nilai">${ketS}</span></div>
+      <div class="rekap-baris"><span class="label">Nilai Rapor</span><span class="nilai">${kd.sumatif.data[si]?.['rapor']||'–'}</span></div>
+    </div>
+    <div class="modal-seksi"><h4>💬 Catatan</h4>
+      ${cat.positif?`<div style="background:var(--hijau-muda);border-left:3px solid var(--hijau);padding:8px 11px;border-radius:6px;margin-bottom:8px;font-size:.8rem;">✅ ${cat.positif}</div>`:''}
+      ${cat.negatif?`<div style="background:var(--merah-muda);border-left:3px solid var(--merah);padding:8px 11px;border-radius:6px;margin-bottom:8px;font-size:.8rem;">⚠️ ${cat.negatif}</div>`:''}
+      ${cat.tindak?`<div style="background:var(--biru-muda);border-left:3px solid var(--biru);padding:8px 11px;border-radius:6px;font-size:.8rem;">📌 ${cat.tindak}</div>`:''}
+      ${!cat.positif&&!cat.negatif&&!cat.tindak?'<div style="color:#aaa;font-size:.82rem;">Belum ada catatan</div>':''}
+    </div>`);
+}
+
+function bukaModal(judul, konten) {
+  document.getElementById('modalJudul').textContent=judul;
+  document.getElementById('modalBody').innerHTML=konten;
+  document.getElementById('overlay').classList.add('aktif');
+}
+function tutupModal(e) {
+  if(!e||e.target===document.getElementById('overlay'))
+    document.getElementById('overlay').classList.remove('aktif');
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
